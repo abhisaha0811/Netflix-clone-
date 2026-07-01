@@ -74,6 +74,4 @@ Update the title, description, and maturity rating
 - Fully functional carousels
 - Production-ready code
 
-Created by: Adarsh
-Date: October 2025
-College Project: Frontend Development
+
