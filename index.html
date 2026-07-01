@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Clone - Browse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Netflix+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        netflix: {
+                            red: '#E50914',
+                            dark: '#141414',
+                            darker: '#0B0B0B',
+                            gray: '#808080',
+                            lightgray: '#B3B3B3'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Netflix Sans', 'Helvetica Neue', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Carousel hover effects */
+        .carousel-item {
+            transition: transform 0.45s cubic-bezier(0.5, 0, 0.1, 1);
+            will-change: transform;
+        }
+
+        .carousel-item:hover {
+            transform: scale(1.5);
+            z-index: 100;
+            transition-delay: 0.3s;
+        }
+
+        .carousel-container:hover .carousel-item:not(:hover) {
+            transform: translateX(0);
+        }
+
+        /* Hero fade overlay */
+        .hero-overlay {
+            background: linear-gradient(77deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 85%);
+        }
+
+        .hero-fade-bottom {
+            background: linear-gradient(180deg, transparent 0%, rgba(20,20,20,0.5) 50%, rgba(20,20,20,1) 100%);
+        }
+
+        /* Navbar scroll effect */
+        .navbar-scrolled {
+            background-color: rgba(20, 20, 20, 0.98) !important;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Hide scrollbar */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Button glow effect */
+        .btn-play:hover {
+            background-color: rgba(255, 255, 255, 0.75);
+        }
+
+        .btn-info:hover {
+            background-color: rgba(109, 109, 110, 0.4);
+        }
+
+        /* Maturity rating badge */
+        .maturity-badge {
+            border-left: 3px solid #dcdcdc;
+            background: rgba(51, 51, 51, 0.6);
+            backdrop-filter: blur(5px);
+        }
+
+        /* Improved carousel spacing */
+        .carousel-item img {
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        /* Profile dropdown animation */
+        .profile-dropdown {
+            animation: slideDown 0.2s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Better hover info card */
+        .carousel-item:hover .hover-info {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hover-info {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease 0.3s;
+        }
+    </style>
+</head>
+<body class="bg-netflix-dark text-white font-sans overflow-x-hidden">
+    <!-- Header / Navbar -->
+    <header id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 bg-gradient-to-b from-black/70 to-transparent">
+        <div class="flex justify-between items-center px-4 md:px-12 py-4">
+            <!-- Left side: Logo + Nav -->
+            <div class="flex items-center space-x-8">
+                <img src="https://www.dropbox.com/scl/fi/xwae68fkramh3dbejxxae/pngwing.com-removebg-preview.png?rlkey=bl9g21fij3hwbc5b1i2158h6x&st=4p9zrkgm&raw=1" alt="Netflix" class="h-6 md:h-8">
+                <nav class="hidden md:flex space-x-5">
+                    <a href="#" class="text-sm font-medium hover:text-netflix-lightgray transition">Home</a>
+                    <a href="#" class="text-sm text-netflix-lightgray hover:text-white transition">TV Shows</a>
+                    <a href="#" class="text-sm text-netflix-lightgray hover:text-white transition">Movies</a>
+                    <a href="#" class="text-sm text-netflix-lightgray hover:text-white transition">New & Popular</a>
+                    <a href="#" class="text-sm text-netflix-lightgray hover:text-white transition">My List</a>
+                    <a href="#" class="text-sm text-netflix-lightgray hover:text-white transition">Browse by Languages</a>
+                </nav>
+            </div>
+
+            <!-- Right side: Search, Notifications, Profile -->
+            <div class="flex items-center space-x-5">
+                <!-- Search Icon -->
+                <button class="hover:text-netflix-lightgray transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </button>
+
+                <!-- Notifications Bell -->
+                <button class="hover:text-netflix-lightgray transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                </button>
+
+                <!-- Profile with Dropdown -->
+                <div class="relative profile-container">
+                    <button id="profileBtn" class="flex items-center space-x-2 group">
+                        <div class="w-8 h-8 rounded bg-netflix-red flex items-center justify-center">
+                            <span class="font-semibold text-sm">U</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 group-hover:rotate-180 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="profileDropdown" class="hidden absolute right-0 mt-3 w-56 bg-black/95 border border-gray-800 rounded shadow-2xl py-1 profile-dropdown">
+                        <div class="px-4 py-3 border-b border-gray-800">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 rounded bg-netflix-red flex items-center justify-center">
+                                    <span class="font-semibold text-sm">U</span>
+                                </div>
+                                <span class="font-medium">User</span>
+                            </div>
+                        </div>
+                        <a href="#" class="block px-4 py-2 text-sm hover:bg-gray-800 transition">Manage Profiles</a>
+                        <a href="#" class="block px-4 py-2 text-sm hover:bg-gray-800 transition">Account</a>
+                        <a href="#" class="block px-4 py-2 text-sm hover:bg-gray-800 transition">Help Center</a>
+                        <div class="border-t border-gray-800 mt-1 pt-1">
+                            <a href="#" class="block px-4 py-2 text-sm text-center hover:bg-gray-800 transition">Sign out of Netflix</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero / Billboard Section -->
+    <section class="relative h-screen">
+        <!-- Background Image -->
+        <div class="absolute inset-0">
+            <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/6AYY37jfdO6hpXcMjf9Yu5cnmO0/AAAABUSBu2sCS6Hzmkl178dSvQiUIJ2bxlDeFYBZqIR3ZkAn2BWGONitJXebd3P9Yj3q25ZTJvZn16QwSBx1cFu_Y77QalMfIqd2Gj47.webp?r=6c3" alt="Hero" class="w-full h-full object-cover">
+        </div>
+
+        <!-- Gradient Overlays -->
+        <div class="absolute inset-0 hero-overlay"></div>
+        <div class="absolute bottom-0 left-0 right-0 h-32 hero-fade-bottom"></div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 h-full flex items-center px-4 md:px-12 lg:px-16">
+            <div class="max-w-xl lg:max-w-2xl space-y-4 md:space-y-5">
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold drop-shadow-2xl">Stranger Things</h1>
+                <p class="text-base md:text-lg lg:text-xl text-shadow leading-relaxed">
+                    When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl.
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-3 md:gap-4 pt-2">
+                    <button class="btn-play bg-white text-black px-6 md:px-8 py-2 md:py-3 rounded flex items-center space-x-2 font-semibold text-base md:text-lg hover:bg-white/90 transition shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 md:h-7 md:w-7" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <span>Play</span>
+                    </button>
+                    <button class="btn-info bg-gray-500/70 text-white px-6 md:px-8 py-2 md:py-3 rounded flex items-center space-x-2 font-semibold text-base md:text-lg hover:bg-gray-500/50 transition backdrop-blur-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>More Info</span>
+                    </button>
+                </div>
+
+                <!-- Maturity Rating -->
+                <div class="absolute bottom-24 md:bottom-32 right-0 maturity-badge px-3 md:px-4 py-2 text-base md:text-lg font-semibold">
+                    U/A 16+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Content Rows / Carousels -->
+    <section class="relative -mt-24 md:-mt-32 z-20 px-4 md:px-12 pb-20 space-y-12">
+
+        <!-- Carousel Row 1: Trending Now -->
+        <div class="space-y-3">
+            <h2 class="text-xl md:text-2xl font-bold text-netflix-lightgray">Trending Now</h2>
+            <div class="carousel-container flex overflow-x-auto gap-2 pb-8 scrollbar-hide">
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABVOHcpzaafmWUCkuvJwu8Bw1ysqucnutAp8Ov1PXP_PUV42y18hCyZt6rb2onkSzvGQToP_qSyL0N-Q9gXiMRm5pg3H6eFXAHsLvcjcqOO41S1Yx0co-JmK-UsFn1wnB6d0l.jpg?r=31e" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABRnfXtHRrddsOjVL9TqSU_PhHrOVxGUt08JORdickCKzcTJ6VtLmnLpxOvCOvoregQ4Dgo4UDbA4GSzmK_Y-QrbNR4HfAdnx1fvrQ6tcmYiIxrPcStqrh5PrkbEtfUngbOHv.jpg?r=905" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABfcvncoS7OCVQdhTt_atnj7jSSpBpE6SJ1uLsZcqUyIMVFFASavjc6ALsTyt1LxDuQF8xtQNP7SpcbwBRmCgw3mwxBJ_HG3EDZY.webp?r=b77" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABT518JPsWybH8PZgF1iYloYvEONL4JKXZsUx56zsM1ZOxgrhdvlOv3oPX0GOH9Z1R5RmwUwATBUIqVVR4T7TgNH1PrarOflteriU9HNtIbYTIGcndYcYkkapqiSuTXCsT4_MzSGA2HCBdw_-u_hRTp3orrjjij4x3GR859WUrA.webp?r=1ab" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABXHQ4Rtwtgv42_SrEqZAsZxBxpX3YAt5ARtyy97w2zYVT4yR1ch7QOGFtkpDH-vGZxNFpJ2CUdGUzsqhC3xCt1oLKN9E5mdjzBI9W623wrewby4gfiZAbcQOOFyYYochmqpz.jpg?r=807" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABbCgCHYwqe66Yl5_gSAQF--Iu1D-L0YyhzXeXgUruR62MsAs07e4BViUprqVuk5DtC3oACTGkjSebRX-DJHONCwZasUSqfX7K_y5vxeaj0p5bmzVS8bLx0bn8y2vptN_u3DBT2B49bdCFZFH1whgpEHtz6jKnQDMIEVjVxcWVVNa3B6D12VvZeYtvaW026ljk-d8rZaFHmLHZiDd981YMfTrt75hrjQ0MEvP83w.webp?r=664" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABapOTiTnXdP5tCcdv_jhZglanfeCG-Ej9hxz_e2QxL43fR6KUgHDEoRTdvkNwKBreq-nzIFLEc1eI5AMj0cxxno-uJtJxnMfYrcfOZtfd34vAHsVV7Yt3xWxeQ8G1YxdASTe.jpg?r=a76" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABTuRC1uU_wWqSRZB1-_6ipckwXRSFsWAVprh6KJs9y1DFwXdT0yqdc0g4nl99g-CnyFwMalUlxj_TWhSBnK5-dFCp4jIorAw4xg.webp?r=64d" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABfUSb5uwx5kFmFBsUW6Khln7cSI2I4I_SEUu31Aifd5X4aGCLUZVAGQsyRGqwoO-CdSyrZaGMbjaIHrkZ0sPYD2vieqDD2Wm7a4pEOVxh00dORWuGL4rpQTFwBI_hf4I_zLi.jpg?r=612" alt="Show" class="w-full h-auto">
+                </div>
+            </div>
+        </div>
+
+        <!-- Carousel Row 2: Popular on Netflix -->
+        <div class="space-y-3">
+            <h2 class="text-xl md:text-2xl font-bold text-netflix-lightgray">Popular on Netflix</h2>
+            <div class="carousel-container flex overflow-x-auto gap-2 pb-8 scrollbar-hide">
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABXb9UY-aGZLkbdom5vx5Szr0MDENowEnCfb41RN6nqrRn-OPDisoOEyoQBgEbdXGnkrpo5srLwN91a9AlEkN2aRoOjc5xvd2dWq6BKHoeiORZU0dbeumPN4fQRfM2PG9Q3nO.jpg?r=efc" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABQpo7AM0IiCaHCqBZ5hljvLrWN6_75MjIXy5kwYz_KUzoQueqs3PBCyNHnsSWSSRT-6bu-KN85ta7aNhqXMiras6yKzoPGV-xUMvW4-GkW6QEPV9AWN6ZojQ9EodYwVrSnrX.jpg?r=b8c" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABWHFEEpurVlmtREQhv_0OIS-yZeL6Lek2-lcruPKhcKukvdS0JQP825gr7iRmROmCqXE9S_I4fQ9fuuWmj-KlRgB3khT_MW38Zs.webp?r=a8e" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABdhY9SmyAM9lms53DAQTyz08wki8x1vZPSlUawyeIcrpQ37wCgst_h9m_EXpkhfBhag6d63mn6F8cvFP5g4B4cVdSkDfGWHhPKs.webp?r=ae9" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABcbvYdatRCKNGBVeukCA_ngo-_qqMX3mtwcNmp52bCnAhcIJp8Gc4OSJtheb9FqduQa0X2hPeWInbXyiRXwAxk4xZ2Fb8PWXY_c.webp?r=d86" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABUdHEvZlJH7uviTDfhOtCYgK6T7wVJvdmtiHBHnirzl72vUS4FrwnOCZN_zNLIQv0HcsEfp-2AsH9tXmuHrkpKDfz-bmJHC-iwQ.webp?r=818" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABUpByQd2IyzKHu2frtYXcyrvLEai6_3NaRb-b_R7RxZeDjmnCcHlvCzvBPmb7p14kUfo8rs1La4Byd5BzCSc27EjLbmMSQ_vnZIhz-6UlhGMywioEzNjnp77yGZrAhit8Mklvew_vv5kUgCLS9YsGPI6c8muNcNJKPku8OhRDClyhbGCztDvXDjLA21bi7WqswVRRbdJmh5H1XCjE6uQ3KV5rfIS5zIYo-00gj-iQE0rBVdjBKI9lFJK73VH6G5-tbjSEEfoOyEG33rfZBkg26q5TRLb.jpg?r=6b7" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABS3g6RtgQO84FYnF-gQB-yDjA2Y6xRSSZXBF3QuJQBX1N4A8tMTSbjy3NnP6iFkhFZuk2UK9IXpvxeISgvDGPPIIy4gv7m1O1bc.webp?r=0d9" alt="Show" class="w-full h-auto">
+                </div>
+            </div>
+        </div>
+
+        <!-- Carousel Row 3: Award-Winning Dramas -->
+        <div class="space-y-3">
+            <h2 class="text-xl md:text-2xl font-bold text-netflix-lightgray">Award-Winning Dramas</h2>
+            <div class="carousel-container flex overflow-x-auto gap-2 pb-8 scrollbar-hide">
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABVOHcpzaafmWUCkuvJwu8Bw1ysqucnutAp8Ov1PXP_PUV42y18hCyZt6rb2onkSzvGQToP_qSyL0N-Q9gXiMRm5pg3H6eFXAHsLvcjcqOO41S1Yx0co-JmK-UsFn1wnB6d0l.jpg?r=31e" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABRnfXtHRrddsOjVL9TqSU_PhHrOVxGUt08JORdickCKzcTJ6VtLmnLpxOvCOvoregQ4Dgo4UDbA4GSzmK_Y-QrbNR4HfAdnx1fvrQ6tcmYiIxrPcStqrh5PrkbEtfUngbOHv.jpg?r=905" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABfcvncoS7OCVQdhTt_atnj7jSSpBpE6SJ1uLsZcqUyIMVFFASavjc6ALsTyt1LxDuQF8xtQNP7SpcbwBRmCgw3mwxBJ_HG3EDZY.webp?r=b77" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABT518JPsWybH8PZgF1iYloYvEONL4JKXZsUx56zsM1ZOxgrhdvlOv3oPX0GOH9Z1R5RmwUwATBUIqVVR4T7TgNH1PrarOflteriU9HNtIbYTIGcndYcYkkapqiSuTXCsT4_MzSGA2HCBdw_-u_hRTp3orrjjij4x3GR859WUrA.webp?r=1ab" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABXHQ4Rtwtgv42_SrEqZAsZxBxpX3YAt5ARtyy97w2zYVT4yR1ch7QOGFtkpDH-vGZxNFpJ2CUdGUzsqhC3xCt1oLKN9E5mdjzBI9W623wrewby4gfiZAbcQOOFyYYochmqpz.jpg?r=807" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABbCgCHYwqe66Yl5_gSAQF--Iu1D-L0YyhzXeXgUruR62MsAs07e4BViUprqVuk5DtC3oACTGkjSebRX-DJHONCwZasUSqfX7K_y5vxeaj0p5bmzVS8bLx0bn8y2vptN_u3DBT2B49bdCFZFH1whgpEHtz6jKnQDMIEVjVxcWVVNa3B6D12VvZeYtvaW026ljk-d8rZaFHmLHZiDd981YMfTrt75hrjQ0MEvP83w.webp?r=664" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABapOTiTnXdP5tCcdv_jhZglanfeCG-Ej9hxz_e2QxL43fR6KUgHDEoRTdvkNwKBreq-nzIFLEc1eI5AMj0cxxno-uJtJxnMfYrcfOZtfd34vAHsVV7Yt3xWxeQ8G1YxdASTe.jpg?r=a76" alt="Show" class="w-full h-auto">
+                </div>
+            </div>
+        </div>
+
+        <!-- Carousel Row 4: Sci-Fi Thrillers -->
+        <div class="space-y-3">
+            <h2 class="text-xl md:text-2xl font-bold text-netflix-lightgray">Sci-Fi Thrillers</h2>
+            <div class="carousel-container flex overflow-x-auto gap-2 pb-8 scrollbar-hide">
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABTuRC1uU_wWqSRZB1-_6ipckwXRSFsWAVprh6KJs9y1DFwXdT0yqdc0g4nl99g-CnyFwMalUlxj_TWhSBnK5-dFCp4jIorAw4xg.webp?r=64d" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABS3g6RtgQO84FYnF-gQB-yDjA2Y6xRSSZXBF3QuJQBX1N4A8tMTSbjy3NnP6iFkhFZuk2UK9IXpvxeISgvDGPPIIy4gv7m1O1bc.webp?r=0d9" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABVOHcpzaafmWUCkuvJwu8Bw1ysqucnutAp8Ov1PXP_PUV42y18hCyZt6rb2onkSzvGQToP_qSyL0N-Q9gXiMRm5pg3H6eFXAHsLvcjcqOO41S1Yx0co-JmK-UsFn1wnB6d0l.jpg?r=31e" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABRnfXtHRrddsOjVL9TqSU_PhHrOVxGUt08JORdickCKzcTJ6VtLmnLpxOvCOvoregQ4Dgo4UDbA4GSzmK_Y-QrbNR4HfAdnx1fvrQ6tcmYiIxrPcStqrh5PrkbEtfUngbOHv.jpg?r=905" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABfcvncoS7OCVQdhTt_atnj7jSSpBpE6SJ1uLsZcqUyIMVFFASavjc6ALsTyt1LxDuQF8xtQNP7SpcbwBRmCgw3mwxBJ_HG3EDZY.webp?r=b77" alt="Show" class="w-full h-auto">
+                </div>
+                <div class="carousel-item flex-shrink-0 w-36 md:w-48 lg:w-56">
+                    <img src="https://occ-0-3646-3647.1.nflxso.net/dnm/api/v6/Qs00mKCpRvrkl3HZAN5KwEL1kpE/AAAABT518JPsWybH8PZgF1iYloYvEONL4JKXZsUx56zsM1ZOxgrhdvlOv3oPX0GOH9Z1R5RmwUwATBUIqVVR4T7TgNH1PrarOflteriU9HNtIbYTIGcndYcYkkapqiSuTXCsT4_MzSGA2HCBdw_-u_hRTp3orrjjij4x3GR859WUrA.webp?r=1ab" alt="Show" class="w-full h-auto">
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- JavaScript -->
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('navbar-scrolled');
+                navbar.classList.remove('bg-gradient-to-b', 'from-black/70', 'to-transparent');
+            } else {
+                navbar.classList.remove('navbar-scrolled');
+                navbar.classList.add('bg-gradient-to-b', 'from-black/70', 'to-transparent');
+            }
+        });
+
+        // Profile dropdown toggle
+        const profileBtn = document.getElementById('profileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+
+        profileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileDropdown.classList.toggle('hidden');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!profileDropdown.classList.contains('hidden') && !profileBtn.contains(e.target)) {
+                profileDropdown.classList.add('hidden');
+            }
+        });
+
+        // Smooth carousel scrolling with mouse drag
+        document.querySelectorAll('.carousel-container').forEach(carousel => {
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+
+            carousel.addEventListener('mousedown', (e) => {
+                isDown = true;
+                carousel.style.cursor = 'grabbing';
+                startX = e.pageX - carousel.offsetLeft;
+                scrollLeft = carousel.scrollLeft;
+            });
+
+            carousel.addEventListener('mouseleave', () => {
+                isDown = false;
+                carousel.style.cursor = 'grab';
+            });
+
+            carousel.addEventListener('mouseup', () => {
+                isDown = false;
+                carousel.style.cursor = 'grab';
+            });
+
+            carousel.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - carousel.offsetLeft;
+                const walk = (x - startX) * 2;
+                carousel.scrollLeft = scrollLeft - walk;
+            });
+
+            carousel.style.cursor = 'grab';
+        });
+    </script>
+</body>
+</html>
